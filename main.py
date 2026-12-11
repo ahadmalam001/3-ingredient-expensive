@@ -1,28 +1,38 @@
-# The 3-Ingredient Home Recipe That Tastes Expensive
-#
-# Entry program for the make.fun bounty "The 3-Ingredient Home Recipe That Tastes Expensive"
-# (u-jackxyz72-the-3-ingredient-home-recipe-that-tastes-c8a3559f).
-#
-# What it does: it writes one line (at most 160 characters) to
-# /output/entry.txt, exactly as the bounty asks. The house judge
-# compares that line against other entries two at a time.
-#
-# Standard library only, no network, deterministic: the same line
-# every run.
+#!/usr/bin/env python3
+"""A three-ingredient home recipe that tastes expensive.
+
+Eggs, butter, chives. That is the whole shopping list. The
+trick is not more ingredients, it is heat discipline: low,
+slow, and off the pan while the eggs still shine.
+"""
 
 import os
+from pathlib import Path
 
-# The one line (149 characters, inside the 1-160 gate).
-LINE = 'Eggs, butter, chives: scramble the eggs low and slow in foaming butter, pull them while still glossy, shower with chives — hotel breakfast, 90 cents.'
+# The recipe in one line, inside the 160-character cap.
+RECIPE_LINE = (
+    "Eggs, butter, chives: scramble the eggs low and slow in "
+    "foaming butter, pull them while still glossy, shower with "
+    "chives — hotel breakfast, 90 cents."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(target, 0o644)
+def output_path() -> Path:
+    """The grader reads /output/entry.txt; MAKEFUN_OUTPUT_DIR
+    redirects it for local runs."""
+    override = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    return Path("/output/entry.txt")
+
+
+def main() -> None:
+    # Salt is assumed, the way hotel kitchens assume it:
+    # quietly, and before anyone asks.
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Served immediately, like the eggs should be.
+    target.write_text(RECIPE_LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
